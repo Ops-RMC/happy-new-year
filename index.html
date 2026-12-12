@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Holidays from Safa British School</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#3b1466">
+<meta name="description" content="Come join us in Term 02 ❄️ Open the card and shake your phone to make it snow!">
+<!-- Link preview (WhatsApp, iMessage, etc.) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="🎄 Happy Holidays from Safa British School">
+<meta property="og:description" content="Come join us in Term 02 ❄️ Open the card and shake your phone to make it snow!">
+<meta property="og:image" content="https://ops-rmc.github.io/sbs-happy-holidays/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://ops-rmc.github.io/sbs-happy-holidays/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="photo.jpg">
+<style>
+  :root{
+    --purple-1:#2a0d4d; --purple-2:#4b1c82; --purple-3:#7b3fc4;
+    --gold:#f6b93b; --snow:#ffffff; --ink:#fdfbff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(120% 70% at 50% 0%, #6a2fb0 0%, transparent 60%),
+      radial-gradient(90% 60% at 50% 110%, #1b0838 0%, transparent 70%),
+      linear-gradient(180deg,var(--purple-2) 0%,var(--purple-1) 100%);
+    background-attachment:fixed;
+    min-height:100svh;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none; -webkit-user-select:none;
+  }
+  /* faint stars */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 28% 8%,#fff 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 47% 14%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 63% 6%,#fff 50%,transparent 51%),
+      radial-gradient(1.5px 1.5px at 81% 16%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 92% 4%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 6% 40%,#fff 50%,transparent 51%),
+      radial-gradient(1px 1px at 95% 38%,#fff 50%,transparent 51%);
+  }
+  #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+  main{
+    position:relative;z-index:2;
+    min-height:100svh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:clamp(10px,2.4vh,22px);
+    padding:max(18px,env(safe-area-inset-top)) 16px max(26px,env(safe-area-inset-bottom));
+    text-align:center;
+  }
+  h1{
+    font-family:"Great Vibes",cursive;font-weight:400;
+    font-size:clamp(54px,15vw,104px);line-height:1;
+    color:#fff;
+    text-shadow:0 0 18px rgba(255,255,255,.45),0 4px 18px rgba(20,0,40,.6);
+    transform:translateY(10px);opacity:0;
+  }
+  .frame{
+    position:relative;width:min(94vw,760px,calc((100svh - 300px) * 1.333));min-width:min(94vw,340px);
+    padding:8px;border-radius:18px;
+    background:linear-gradient(145deg,#ffffff,#efe7ff);
+    box-shadow:0 18px 50px rgba(10,0,30,.55),0 0 0 3px rgba(246,185,59,.75),0 0 40px rgba(170,120,255,.35);
+    transform:scale(.92);opacity:0;
+    cursor:pointer;
+  }
+  .frame img{display:block;width:100%;height:auto;border-radius:12px}
+  .sub{
+    font-weight:800;letter-spacing:.02em;
+    font-size:clamp(20px,5.6vw,34px);
+    color:#fff;
+    text-shadow:0 2px 12px rgba(20,0,40,.6);
+    opacity:0;transform:translateY(10px);
+  }
+  .sub span{color:var(--gold)}
+  .sig{font-size:clamp(13px,3.4vw,16px);opacity:0;color:#e9ddff;letter-spacing:.08em;text-transform:uppercase}
+  .actions{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;opacity:0}
+  .btn{
+    font:inherit;font-weight:800;font-size:16px;
+    border:0;border-radius:999px;padding:12px 20px;
+    color:#2a0d4d;background:linear-gradient(180deg,#fff,#e9e0ff);
+    box-shadow:0 6px 18px rgba(0,0,0,.35);
+    cursor:pointer;
+  }
+  .btn:active{transform:scale(.97)}
+  .hint{font-size:15px;color:#f3ecff;opacity:.95}
+  .hint b{color:#fff}
+  .shake-ico{display:inline-block;animation:wiggle 1.6s ease-in-out infinite}
+  @keyframes wiggle{0%,60%,100%{transform:rotate(0)}65%{transform:rotate(-16deg)}72%{transform:rotate(14deg)}79%{transform:rotate(-10deg)}86%{transform:rotate(6deg)}}
+
+  .shown h1,.shown .sub{transition:opacity .9s ease .25s,transform .9s ease .25s;opacity:1;transform:none}
+  .shown .frame{transition:opacity .8s ease,transform 1s cubic-bezier(.2,.9,.25,1.15);opacity:1;transform:none}
+  .shown .sig{transition:opacity 1s ease .7s;opacity:.85}
+  .shown .actions{transition:opacity 1s ease 1.2s;opacity:1}
+
+  #mute{
+    position:fixed;z-index:8;top:max(12px,env(safe-area-inset-top));right:12px;
+    width:44px;height:44px;border-radius:50%;border:0;
+    background:rgba(255,255,255,.16);color:#fff;font-size:20px;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:none;cursor:pointer;
+  }
+
+  /* Intro / "open your card" screen */
+  #intro{
+    position:fixed;inset:0;z-index:10;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+    padding:24px;text-align:center;
+    background:
+      radial-gradient(90% 60% at 50% 30%, #7b3fc4 0%, transparent 70%),
+      linear-gradient(180deg,#4b1c82,#22093f);
+    transition:opacity .7s ease, transform .7s ease;
+    cursor:pointer;
+  }
+  #intro.gone{opacity:0;transform:scale(1.08);pointer-events:none}
+  .envelope{
+    position:relative;width:min(70vw,280px);aspect-ratio:1.45;
+    background:linear-gradient(160deg,#fff,#ece3ff);
+    border-radius:14px;
+    box-shadow:0 22px 50px rgba(0,0,0,.45);
+    animation:bob 2.6s ease-in-out infinite;
+    overflow:hidden;
+  }
+  .envelope::before{ /* flap */
+    content:"";position:absolute;left:0;right:0;top:0;height:62%;
+    background:linear-gradient(180deg,#d9c8ff,#c4acf5);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+  }
+  .envelope::after{ /* lower folds */
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(to top right, transparent 49.5%, rgba(120,80,190,.18) 50%, transparent 51%) left bottom/50% 60% no-repeat,
+      linear-gradient(to top left, transparent 49.5%, rgba(120,80,190,.18) 50%, transparent 51%) right bottom/50% 60% no-repeat;
+  }
+  .seal{
+    position:absolute;z-index:2;left:50%;top:62%;transform:translate(-50%,-50%);
+    width:64px;height:64px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ffd57a,#e39a12 70%);
+    box-shadow:0 4px 12px rgba(0,0,0,.35), inset 0 -3px 6px rgba(0,0,0,.2);
+    display:grid;place-items:center;font-size:30px;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+  .intro-title{font-family:"Great Vibes",cursive;font-size:clamp(40px,11vw,64px);line-height:1;text-shadow:0 0 16px rgba(255,255,255,.35)}
+  .intro-from{font-size:15px;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+  .open-btn{font-size:18px;padding:14px 28px;animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55),0 6px 18px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 12px rgba(255,255,255,0),0 6px 18px rgba(0,0,0,.35)}}
+
+  @media (prefers-reduced-motion:reduce){
+    .envelope,.open-btn,.shake-ico{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="intro" role="button" tabindex="0" aria-label="Open your holiday card">
+  <div class="envelope" aria-hidden="true"><div class="seal">❄️</div></div>
+  <div class="intro-title">A card for you</div>
+  <div class="intro-from">from Safa British School</div>
+  <button class="btn open-btn" type="button">✨ Tap to open</button>
+</div>
+
+<button id="mute" type="button" aria-label="Mute sound">🔊</button>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main id="card">
+  <h1>Happy Holidays</h1>
+  <div class="frame" id="frame" title="Tap for snow">
+    <img id="photo" src="photo.jpg" width="1600" height="1200"
+         alt="Safa British School team in festive aprons and Santa hats in front of a decorated purple Christmas stall">
+  </div>
+  <p class="sub">Come join us in <span>Term 02</span></p>
+  <p class="sig">Safa British School</p>
+  <div class="actions">
+    <button class="btn" id="letItSnow" type="button">❄️ Let it snow</button>
+    <span class="hint" id="hint"><span class="shake-ico">📳</span> <b>Shake your phone</b> for snow</span>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const intro = $("#intro"), card = $("#card"), frame = $("#frame"), hint = $("#hint");
+  const muteBtn = $("#mute"), snowBtn = $("#letItSnow");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isTouch = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
+
+  /* ===================== SOUND (all synthesized, no files) ===================== */
+  let ac = null, master = null, muted = false;
+  function audioInit(){
+    if (ac) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC();
+    master = ac.createGain(); master.gain.value = 0.55;
+    const comp = ac.createDynamicsCompressor();
+    master.connect(comp).connect(ac.destination);
+    // iOS: play a silent buffer inside the gesture to fully unlock audio
+    const b = ac.createBuffer(1,1,22050), s = ac.createBufferSource();
+    s.buffer = b; s.connect(ac.destination); s.start(0);
+  }
+  function bell(freq, t, dur=1.4, vol=0.22){
+    // bell = a few inharmonic partials with exponential decay
+    const partials = [[1,1],[2,.45],[3,.22],[4.2,.12],[5.4,.06]];
+    partials.forEach(([m,a])=>{
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = freq*m;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol*a,t+0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur/(m*0.7+0.3));
+      o.connect(g).connect(master); o.start(t); o.stop(t+dur+0.05);
+    });
+  }
+  let noiseBuf = null;
+  function noise(){
+    if (noiseBuf) return noiseBuf;
+    noiseBuf = ac.createBuffer(1, ac.sampleRate*0.5, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+    return noiseBuf;
+  }
+  function jingle(t, vol=0.12, len=0.09){
+    // one sleigh-bell "chk": high-passed noise + a couple of tiny tinkles
+    const s = ac.createBufferSource(); s.buffer = noise();
+    const hp = ac.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=6500;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+    s.connect(hp).connect(g).connect(master); s.start(t, Math.random()*0.3); s.stop(t+len+0.02);
+    for (let k=0;k<2;k++){
+      const o = ac.createOscillator(), og = ac.createGain();
+      o.type="triangle"; o.frequency.value = 5200+Math.random()*2600;
+      const tt = t+Math.random()*0.03;
+      og.gain.setValueAtTime(0.0001,tt); og.gain.exponentialRampToValueAtTime(vol*0.25,tt+0.003);
+      og.gain.exponentialRampToValueAtTime(0.0001,tt+0.12);
+      o.connect(og).connect(master); o.start(tt); o.stop(tt+0.15);
+    }
+  }
+  // "Jingle Bells" chorus (James Lord Pierpont, 1857 – public domain)
+  const N = {C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+  const tune = [
+    ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2],
+    ["E5",1],["G5",1],["C5",1.5],["D5",.5], ["E5",4],
+    ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
+    ["E5",1],["D5",1],["D5",1],["E5",1], ["D5",2],["G5",2],
+    ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2],
+    ["E5",1],["G5",1],["C5",1.5],["D5",.5], ["E5",4],
+    ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
+    ["G5",1],["G5",1],["F5",1],["D5",1], ["C5",4]
+  ];
+  let tuneStop = 0;
+  function playTune(){
+    if (!ac || muted) return;
+    const beat = 0.24; let t = ac.currentTime + 0.15, total = 0;
+    tune.forEach(([n,b])=>{ bell(N[n], t + total*beat, 1.2, 0.2); total += b; });
+    for (let i=0;i<total;i++) jingle(t + i*beat, i%2 ? 0.06 : 0.1);   // sleigh bells on every beat
+    tuneStop = t + total*beat;
+  }
+  function shakeSound(){
+    if (!ac || muted) return;
+    const t = ac.currentTime + 0.01;
+    for (let i=0;i<14;i++) jingle(t + i*0.055 + Math.random()*0.02, 0.14*(1-i/16), 0.11);
+    // a little rising sparkle
+    [1046.5,1318.5,1568,2093].forEach((f,i)=>bell(f, t+0.05+i*0.09, 1.6, 0.09));
+  }
+  muteBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    muted = !muted;
+    muteBtn.textContent = muted ? "🔇" : "🔊";
+    muteBtn.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound");
+    if (master) master.gain.setTargetAtTime(muted ? 0 : 0.55, ac.currentTime, 0.05);
+  });
+
+  /* ===================== SNOW ===================== */
+  const cv = $("#snow"), ctx = cv.getContext("2d");
+  let W=0, H=0, DPR=1;
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio||1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W*DPR; cv.height = H*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ground = new Float32Array(Math.ceil(W/BUCKET)+2);
+    ledge  = new Float32Array(Math.ceil(W/BUCKET)+2);
+  }
+  // pre-rendered flake sprites
+  function makeSoft(r){
+    const c = document.createElement("canvas"), s = Math.ceil(r*2+2);
+    c.width = c.height = s; const g = c.getContext("2d");
+    const grd = g.createRadialGradient(s/2,s/2,0,s/2,s/2,r);
+    grd.addColorStop(0,"rgba(255,255,255,1)"); grd.addColorStop(.55,"rgba(255,255,255,.9)"); grd.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle = grd; g.beginPath(); g.arc(s/2,s/2,r,0,Math.PI*2); g.fill();
+    return c;
+  }
+  function makeCrystal(r){
+    const c = document.createElement("canvas"), s = Math.ceil(r*2+6);
+    c.width = c.height = s; const g = c.getContext("2d");
+    g.translate(s/2,s/2); g.strokeStyle="rgba(255,255,255,.95)"; g.lineCap="round";
+    g.lineWidth = Math.max(1.2, r/7);
+    g.shadowColor = "rgba(255,255,255,.9)"; g.shadowBlur = 4;
+    for (let i=0;i<6;i++){
+      g.save(); g.rotate(i*Math.PI/3);
+      g.beginPath(); g.moveTo(0,0); g.lineTo(0,-r);
+      g.moveTo(0,-r*.55); g.lineTo(-r*.25,-r*.75); g.moveTo(0,-r*.55); g.lineTo(r*.25,-r*.75);
+      g.moveTo(0,-r*.3); g.lineTo(-r*.18,-r*.42); g.moveTo(0,-r*.3); g.lineTo(r*.18,-r*.42);
+      g.stroke(); g.restore();
+    }
+    return c;
+  }
+  const soft = [makeSoft(1.6), makeSoft(2.4), makeSoft(3.4), makeSoft(4.6)];
+  const crystals = [makeCrystal(7), makeCrystal(10), makeCrystal(13)];
+
+  const BUCKET = 4;
+  let ground = new Float32Array(1), ledge = new Float32Array(1);
+  const flakes = [];
+  let burstUntil = 0, lastBurstEnd = -1e9, wind = 0, tiltWind = 0;
+
+  function spawn(fromTop=true, heavy=false){
+    const crystal = Math.random() < (heavy ? 0.10 : 0.06);
+    const spr = crystal ? crystals[(Math.random()*3)|0] : soft[(Math.random()*soft.length)|0];
+    const size = spr.width;
+    const depth = 0.5 + Math.random()*0.8;     // parallax: bigger = closer = faster
+    flakes.push({
+      x: Math.random()*(W+80)-40,
+      y: fromTop ? -size - Math.random()*H*0.25 : Math.random()*H,
+      vy: (crystal ? 38 : 28 + size*9) * depth * (heavy ? 1.25 : 1),
+      sway: 12 + Math.random()*26, ph: Math.random()*6.28, fq: 0.6 + Math.random()*1.2,
+      spr, size, rot: Math.random()*6.28, vr: (Math.random()-.5)*1.4, crystal,
+      a: crystal ? 0.95 : 0.55 + Math.random()*0.45,
+      stick: Math.random() < 0.55
+    });
+  }
+  function addPile(arr, x, amt, cap){
+    const i = Math.round(x/BUCKET);
+    for (let k=-4;k<=4;k++){
+      const j = i+k; if (j<0||j>=arr.length) continue;
+      arr[j] = Math.min(cap, arr[j] + amt*Math.exp(-(k*k)/6));
+    }
+  }
+  function drawPile(arr, baseY, x0, x1){
+    ctx.beginPath();
+    ctx.moveTo(x0, baseY);
+    const i0 = Math.max(0, Math.floor(x0/BUCKET)), i1 = Math.min(arr.length-1, Math.ceil(x1/BUCKET));
+    let any = false;
+    for (let i=i0;i<=i1;i++){ const x = Math.min(x1, Math.max(x0, i*BUCKET)); ctx.lineTo(x, baseY - arr[i]); if (arr[i]>0.4) any = true; }
+    ctx.lineTo(x1, baseY); ctx.closePath();
+    if (!any) return;
+    ctx.fillStyle = "rgba(255,255,255,.96)";
+    ctx.shadowColor = "rgba(190,200,255,.8)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = -1;
+    ctx.fill(); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+  }
+
+  let last = performance.now(), started = false;
+  function frameLoop(now){
+    const dt = Math.min(0.05, (now - last)/1000); last = now;
+    const bursting = now < burstUntil;
+    const target = reduced ? (bursting ? 120 : 25) : (bursting ? (W < 700 ? 340 : 520) : (W < 700 ? 55 : 90));
+    // keep the sky stocked
+    const need = target - flakes.length;
+    if (need > 0){
+      if (bursting) for (let k=0;k<Math.min(need,14);k++) spawn(true, true);
+      else if (Math.random() < 0.35) spawn(true, false);
+    }
+
+    // gentle gusts + phone tilt
+    wind += ((Math.sin(now/2300)*18 + Math.sin(now/870)*7 + tiltWind) - wind) * Math.min(1, dt*1.5);
+
+    const r = frame.getBoundingClientRect();
+    const ledgeY = r.top + 1, lx0 = r.left + 6, lx1 = r.right - 6;
+    const melting = !bursting && now - lastBurstEnd > 2500;
+
+    ctx.clearRect(0,0,W,H);
+
+    for (let i=flakes.length-1;i>=0;i--){
+      const f = flakes[i];
+      f.ph += f.fq*dt; f.rot += f.vr*dt;
+      f.y += f.vy*dt;
+      f.x += (Math.sin(f.ph)*f.sway + wind) * dt;
+      const cx = f.x, cy = f.y + f.size/2;
+      // land on top edge of the photo
+      if (bursting && f.stick && cx > lx0 && cx < lx1 && ledgeY > 0 && cy >= ledgeY - ledge[Math.round(cx/BUCKET)] && cy < ledgeY + 6){
+        addPile(ledge, cx, f.size*0.16, 16); flakes.splice(i,1); continue;
+      }
+      // land on the bottom of the screen
+      if (cy >= H - ground[Math.max(0,Math.min(ground.length-1,Math.round(cx/BUCKET)))]){
+        if (bursting && f.stick) addPile(ground, cx, f.size*0.22, 34);
+        flakes.splice(i,1); continue;
+      }
+      if (f.x < -60 || f.x > W+60){ flakes.splice(i,1); continue; }
+      ctx.globalAlpha = f.a;
+      if (f.crystal){
+        ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+        ctx.drawImage(f.spr, -f.size/2, -f.size/2); ctx.restore();
+      } else ctx.drawImage(f.spr, f.x - f.size/2, f.y - f.size/2);
+    }
+    ctx.globalAlpha = 1;
+
+    if (melting){
+      for (let i=0;i<ground.length;i++){ ground[i] = Math.max(0, ground[i] - dt*5); ledge[i] = Math.max(0, ledge[i] - dt*3.2); }
+    }
+    if (ledgeY > 0 && ledgeY < H) drawPile(ledge, ledgeY, lx0, lx1);
+    drawPile(ground, H + 1, 0, W);
+
+    requestAnimationFrame(frameLoop);
+  }
+
+  function letItSnow(seconds=6, quiet=false){
+    const now = performance.now();
+    const fresh = now >= burstUntil;
+    burstUntil = Math.max(burstUntil, now + seconds*1000);
+    lastBurstEnd = burstUntil;
+    if (fresh){
+      for (let i=0;i<(reduced?40:120);i++) spawn(false, true);   // instant flurry across the screen
+      if (!quiet) shakeSound();
+      if (!quiet && navigator.vibrate) try{ navigator.vibrate([70,40,70,40,120]); }catch(e){}
+    }
+  }
+
+  /* ===================== SHAKE DETECTION ===================== */
+  let prev = null, peaks = [], motionSeen = false;
+  function onMotion(e){
+    const a = e.accelerationIncludingGravity || e.acceleration;
+    if (!a || a.x == null) return;
+    motionSeen = true;
+    tiltWind = Math.max(-40, Math.min(40, -(a.x||0) * 5));
+    if (prev){
+      const d = Math.abs(a.x-prev.x) + Math.abs(a.y-prev.y) + Math.abs(a.z-prev.z);
+      const t = performance.now();
+      if (d > 24){
+        peaks = peaks.filter(p => t - p < 800); peaks.push(t);
+        if (peaks.length >= 3){ peaks = []; letItSnow(6); }
+      }
+    }
+    prev = {x:a.x, y:a.y, z:a.z};
+  }
+  async function enableMotion(){
+    if (typeof DeviceMotionEvent === "undefined") return false;
+    try{
+      if (typeof DeviceMotionEvent.requestPermission === "function"){   // iOS 13+
+        const res = await DeviceMotionEvent.requestPermission();
+        if (res !== "granted") return false;
+      }
+      addEventListener("devicemotion", onMotion);
+      return true;
+    }catch(e){ return false; }
+  }
+  function setHint(mode){
+    if (mode === "shake") hint.innerHTML = '<span class="shake-ico">📳</span> <b>Shake your phone</b> for snow';
+    else if (mode === "tap") hint.innerHTML = '…or <b>tap the photo</b> for snow';
+    else hint.innerHTML = '<b>Click the photo</b> for snow';
+  }
+
+  /* ===================== OPEN THE CARD ===================== */
+  async function openCard(){
+    if (started) return; started = true;
+    audioInit();
+    // ask for motion permission first – it must happen inside this tap on iPhone
+    const motionPromise = isTouch ? enableMotion() : Promise.resolve(false);
+    intro.classList.add("gone");
+    document.body.classList.add("shown"); card.classList.add("shown");
+    muteBtn.style.display = ac ? "block" : "none";
+    if (ac && ac.state === "suspended") ac.resume();
+    playTune();
+    setTimeout(() => letItSnow(3.5, true), 700);       // show them what's possible
+    const ok = await motionPromise;
+    if (!isTouch) setHint("click");
+    else if (!ok) setHint("tap");
+    else setTimeout(() => { if (!motionSeen) setHint("tap"); }, 2500);
+    setTimeout(() => intro.remove(), 900);
+  }
+  intro.addEventListener("click", openCard);
+  intro.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openCard(); } });
+  frame.addEventListener("click", () => letItSnow(6));
+  snowBtn.addEventListener("click", () => letItSnow(6));
+  addEventListener("resize", resize);
+
+  resize();
+  for (let i=0;i<30;i++) spawn(false);    // a few flakes behind the envelope already
+  requestAnimationFrame(t => { last = t; frameLoop(t); });
+})();
+</script>
+</body>
+</html>
