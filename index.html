@@ -201,7 +201,7 @@
   const isTouch = matchMedia("(pointer:coarse)").matches || "ontouchstart" in window;
 
   /* ===================== SOUND (all synthesized, no files) ===================== */
-  let ac = null, master = null, muted = false;
+  let ac = null, master = null, music = null, muted = false;
   function audioInit(){
     if (ac) return;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -210,11 +210,12 @@
     master = ac.createGain(); master.gain.value = 0.55;
     const comp = ac.createDynamicsCompressor();
     master.connect(comp).connect(ac.destination);
+    music = ac.createGain(); music.gain.value = 1; music.connect(master);   // the looping tune's own volume
     // iOS: play a silent buffer inside the gesture to fully unlock audio
     const b = ac.createBuffer(1,1,22050), s = ac.createBufferSource();
     s.buffer = b; s.connect(ac.destination); s.start(0);
   }
-  function bell(freq, t, dur=1.4, vol=0.22){
+  function bell(freq, t, dur=1.4, vol=0.22, dest=master){
     // bell = a few inharmonic partials with exponential decay
     const partials = [[1,1],[2,.45],[3,.22],[4.2,.12],[5.4,.06]];
     partials.forEach(([m,a])=>{
@@ -223,7 +224,7 @@
       g.gain.setValueAtTime(0.0001,t);
       g.gain.exponentialRampToValueAtTime(vol*a,t+0.008);
       g.gain.exponentialRampToValueAtTime(0.0001,t+dur/(m*0.7+0.3));
-      o.connect(g).connect(master); o.start(t); o.stop(t+dur+0.05);
+      o.connect(g).connect(dest); o.start(t); o.stop(t+dur+0.05);
     });
   }
   let noiseBuf = null;
@@ -234,21 +235,21 @@
     for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
     return noiseBuf;
   }
-  function jingle(t, vol=0.12, len=0.09){
+  function jingle(t, vol=0.12, len=0.09, dest=master){
     // one sleigh-bell "chk": high-passed noise + a couple of tiny tinkles
     const s = ac.createBufferSource(); s.buffer = noise();
     const hp = ac.createBiquadFilter(); hp.type="highpass"; hp.frequency.value=6500;
     const g = ac.createGain();
     g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.004);
     g.gain.exponentialRampToValueAtTime(0.0001,t+len);
-    s.connect(hp).connect(g).connect(master); s.start(t, Math.random()*0.3); s.stop(t+len+0.02);
+    s.connect(hp).connect(g).connect(dest); s.start(t, Math.random()*0.3); s.stop(t+len+0.02);
     for (let k=0;k<2;k++){
       const o = ac.createOscillator(), og = ac.createGain();
       o.type="triangle"; o.frequency.value = 5200+Math.random()*2600;
       const tt = t+Math.random()*0.03;
       og.gain.setValueAtTime(0.0001,tt); og.gain.exponentialRampToValueAtTime(vol*0.25,tt+0.003);
       og.gain.exponentialRampToValueAtTime(0.0001,tt+0.12);
-      o.connect(og).connect(master); o.start(tt); o.stop(tt+0.15);
+      o.connect(og).connect(dest); o.start(tt); o.stop(tt+0.15);
     }
   }
   // "Jingle Bells" chorus (James Lord Pierpont, 1857 – public domain)
@@ -263,14 +264,35 @@
     ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
     ["G5",1],["G5",1],["F5",1],["D5",1], ["C5",4]
   ];
-  let tuneStop = 0;
+  // The tune loops for as long as the card is open and on screen. After the first play it drops
+  // to a softer background level so the shake/tap jingles still stand out. Mute silences it all.
+  const LOOP_GAP = 2.0, LOOP_VOL = 0.55;
+  let tuneStop = 0, tunePlays = 0;
   function playTune(){
-    if (!ac || muted) return;
-    const beat = 0.24; let t = ac.currentTime + 0.15, total = 0;
-    tune.forEach(([n,b])=>{ bell(N[n], t + total*beat, 1.2, 0.2); total += b; });
-    for (let i=0;i<total;i++) jingle(t + i*beat, i%2 ? 0.06 : 0.1);   // sleigh bells on every beat
-    tuneStop = t + total*beat;
+    if (!ac) return;
+    const beat = 0.24; let t = Math.max(ac.currentTime + 0.15, tuneStop + (tunePlays ? LOOP_GAP : 0)), total = 0;
+    if (tunePlays === 1) music.gain.setTargetAtTime(LOOP_VOL, t - 0.5, 0.4);
+    tune.forEach(([n,b])=>{ bell(N[n], t + total*beat, 1.2, 0.2, music); total += b; });
+    for (let i=0;i<total;i++) jingle(t + i*beat, i%2 ? 0.06 : 0.1, 0.09, music);   // sleigh bells on every beat
+    tuneStop = t + total*beat; tunePlays++;
   }
+  // schedule the next round shortly before the current one ends (Web Audio clock pauses with the page)
+  setInterval(() => {
+    if (started && ac && ac.state === "running" && !document.hidden && ac.currentTime > tuneStop - 1.5) playTune();
+  }, 400);
+
+  // iPhone pauses page audio on lock / app switch and may leave it paused afterwards.
+  // Pause it ourselves when hidden; wake it when the card is back on screen and on any touch.
+  function wakeAudio(){
+    if (ac && ac.state !== "running" && ac.state !== "closed" && !document.hidden) ac.resume().catch(()=>{});
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!ac) return;
+    if (document.hidden) ac.suspend().catch(()=>{}); else wakeAudio();
+  });
+  addEventListener("pageshow", wakeAudio);
+  addEventListener("focus", wakeAudio);
+  ["pointerdown","touchend","click","keydown"].forEach(ev => document.addEventListener(ev, wakeAudio, {capture:true, passive:true}));
   let lastShakeSound = 0;
   function shakeSound(level){                 // level 0..1 – louder, longer jingle for harder shakes
     if (!ac || muted) return;
@@ -440,6 +462,7 @@
   // Add snow energy. amount ~0.03 for a gentle jiggle, ~1 for a big shake; dir = sideways push
   function addSnow(amount, dir=0){
     if (!started || amount <= 0) return;
+    wakeAudio();
     const before = energy;
     energy = Math.min(E_MAX, energy + amount);
     lastInput = performance.now();
