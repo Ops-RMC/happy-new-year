@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Happy Holidays from Safa British School</title>
+<title>Happy New Year from Friends of Safa</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#3b1466">
 <meta name="description" content="Come join us in Term 02 ❄️ Open the card and shake your phone to make it snow!">
 <!-- Link preview (WhatsApp, iMessage, etc.) -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="🎄 Happy Holidays from Safa British School">
+<meta property="og:title" content="✨ Happy New Year from Friends of Safa">
 <meta property="og:description" content="Come join us in Term 02 ❄️ Open the card and shake your phone to make it snow!">
 <meta property="og:image" content="https://ops-rmc.github.io/sbs-happy-holidays/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -170,7 +170,7 @@
 <div id="intro" role="button" tabindex="0" aria-label="Open your holiday card">
   <div class="envelope" aria-hidden="true"><div class="seal">❄️</div></div>
   <div class="intro-title">A card for you</div>
-  <div class="intro-from">from Safa British School</div>
+  <div class="intro-from">from Friends of Safa</div>
   <button class="btn open-btn" type="button">✨ Tap to open</button>
 </div>
 
@@ -178,7 +178,7 @@
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <main id="card">
-  <h1>Happy Holidays</h1>
+  <h1>Happy New Year</h1>
   <div class="frame" id="frame" title="Tap for snow">
     <img id="photo" src="photo.jpg" width="1600" height="1200"
          alt="Safa British School team in festive aprons and Santa hats in front of a decorated purple Christmas stall">
@@ -210,7 +210,7 @@
     master = ac.createGain(); master.gain.value = 0.55;
     const comp = ac.createDynamicsCompressor();
     master.connect(comp).connect(ac.destination);
-    music = ac.createGain(); music.gain.value = 1; music.connect(master);   // the looping tune's own volume
+    music = ac.createGain(); music.gain.value = MUSIC_VOL; music.connect(master);   // background music bus
     // iOS: play a silent buffer inside the gesture to fully unlock audio
     const b = ac.createBuffer(1,1,22050), s = ac.createBufferSource();
     s.buffer = b; s.connect(ac.destination); s.start(0);
@@ -252,34 +252,87 @@
       o.connect(og).connect(dest); o.start(tt); o.stop(tt+0.15);
     }
   }
-  // "Jingle Bells" chorus (James Lord Pierpont, 1857 – public domain)
-  const N = {C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
-  const tune = [
-    ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2],
-    ["E5",1],["G5",1],["C5",1.5],["D5",.5], ["E5",4],
-    ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
-    ["E5",1],["D5",1],["D5",1],["E5",1], ["D5",2],["G5",2],
-    ["E5",1],["E5",1],["E5",2], ["E5",1],["E5",1],["E5",2],
-    ["E5",1],["G5",1],["C5",1.5],["D5",.5], ["E5",4],
-    ["F5",1],["F5",1],["F5",1.5],["F5",.5], ["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],
-    ["G5",1],["G5",1],["F5",1],["D5",1], ["C5",4]
-  ];
-  // The tune loops for as long as the card is open and on screen. After the first play it drops
-  // to a softer background level so the shake/tap jingles still stand out. Mute silences it all.
-  const LOOP_GAP = 2.0, LOOP_VOL = 0.55;
-  let tuneStop = 0, tunePlays = 0;
-  function playTune(){
-    if (!ac) return;
-    const beat = 0.24; let t = Math.max(ac.currentTime + 0.15, tuneStop + (tunePlays ? LOOP_GAP : 0)), total = 0;
-    if (tunePlays === 1) music.gain.setTargetAtTime(LOOP_VOL, t - 0.5, 0.4);
-    tune.forEach(([n,b])=>{ bell(N[n], t + total*beat, 1.2, 0.2, music); total += b; });
-    for (let i=0;i<total;i++) jingle(t + i*beat, i%2 ? 0.06 : 0.1, 0.09, music);   // sleigh bells on every beat
-    tuneStop = t + total*beat; tunePlays++;
+  /* ---------- Music: upbeat "Auld Lang Syne" (traditional Scottish melody – public domain) ----------
+     A small band synthesized live: plucky lead, bass, off-beat chord stabs, kick, clap and hi-hats.
+     Loops for as long as the card is open and on screen. */
+  const MUSIC_VOL = 0.68;                  // medium background level (about half the old tune's loudness)
+  const BPM = 138, BEAT = 60/BPM;
+  const hz = n => { const m = /^([A-G])(#?)(\d)$/.exec(n);
+    const st = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]] + (m[2] ? 1 : 0);
+    return 440 * Math.pow(2, ((+m[3]+1)*12 + st - 69)/12); };
+  // 16 bars in G major ("note:beats", default 1 beat). The last note of bar 16 is the pick-up into bar 1, so it loops seamlessly.
+  const MELODY = [
+    "G4:1.5 G4:.5 G4 B4", "A4:1.5 G4:.5 A4 B4", "G4:1.5 G4:.5 B4 D5", "E5:3 E5",
+    "D5:1.5 B4:.5 B4 G4", "A4:1.5 G4:.5 A4 B4", "G4:1.5 E4:.5 E4 D4", "G4:3 E5",
+    "D5:1.5 B4:.5 B4 G4", "A4:1.5 G4:.5 A4 E5", "D5:1.5 B4:.5 B4 D5", "E5:3 G5",
+    "E5:1.5 D5:.5 B4 G4", "A4:1.5 G4:.5 A4 B4", "G4:1.5 E4:.5 E4 D4", "G4:3 D4"
+  ].map(bar => bar.split(" ").map(x => { const [n,b] = x.split(":"); return [n, b ? +b : 1]; }));
+  const CHORDS = [["G"],["D"],["G"],["C"],["G"],["D"],["Em","D"],["G"],
+                  ["G"],["D"],["G"],["C"],["Em"],["D"],["C","D"],["G"]];
+  const VOICING = { G:["G3","B3","D4"], D:["F#3","A3","D4"], C:["G3","C4","E4"], Em:["G3","B3","E4"] };
+  const BASS = { G:["G2","D3"], D:["D2","A2"], C:["C3","G2"], Em:["E2","B2"] };
+
+  function tone(freq, t, dur, vol, type="triangle", dest=music, attack=0.006){
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(dest); o.start(t); o.stop(t + dur + 0.02);
   }
-  // schedule the next round shortly before the current one ends (Web Audio clock pauses with the page)
+  function lead(f, t, len){            // bright pluck + a little bell shimmer an octave up
+    const d = Math.max(0.35, len*0.95);
+    tone(f, t, d, 0.20, "triangle"); tone(f*2, t, d*0.6, 0.05, "sine"); tone(f*4, t, 0.25, 0.015, "sine");
+  }
+  function kick(t){
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    o.connect(g).connect(music); o.start(t); o.stop(t + 0.3);
+  }
+  function hit(t, freq, q, vol, len, kind="bandpass"){   // filtered noise: clap / hi-hat
+    const s = ac.createBufferSource(); s.buffer = noise();
+    const f = ac.createBiquadFilter(); f.type = kind; f.frequency.value = freq; f.Q.value = q;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    s.connect(f).connect(g).connect(music); s.start(t, Math.random()*0.3); s.stop(t + len + 0.02);
+  }
+  function scheduleBar(i, t){
+    let pos = 0;
+    MELODY[i].forEach(([n, b]) => { lead(hz(n), t + pos*BEAT, b*BEAT); pos += b; });
+    const ch = CHORDS[i];
+    for (let beat=0; beat<4; beat++){
+      const c = ch.length === 2 && beat >= 2 ? ch[1] : ch[0], bt = t + beat*BEAT;
+      if (beat % 2 === 0){                                   // "oom": bass + kick
+        tone(hz(BASS[c][beat === 0 || ch.length === 2 ? 0 : 1]), bt, BEAT*0.9, 0.30, "triangle", music, 0.01);
+        kick(bt);
+      } else {                                               // "pah": chord stab + clap
+        VOICING[c].forEach(n => tone(hz(n), bt, BEAT*0.45, 0.06, "square"));
+        hit(bt, 1700, 0.8, 0.22, 0.14);
+      }
+      hit(bt, 8000, 0.7, 0.05, 0.04, "highpass");           // hi-hats on every 8th, off-beats a bit louder
+      hit(bt + BEAT/2, 8000, 0.7, 0.09, 0.05, "highpass");
+      VOICING[c].forEach(n => tone(hz(n)*2, bt + BEAT/2, BEAT*0.25, 0.012, "triangle"));   // light off-beat sparkle
+    }
+  }
+  let musicOn = false, barNo = 0, nextBarTime = 0;
+  function startMusic(){
+    if (!ac || musicOn) return;
+    musicOn = true; barNo = 0;
+    nextBarTime = ac.currentTime + 0.15 + BEAT;
+    lead(hz("D4"), nextBarTime - BEAT, BEAT);              // opening pick-up note
+  }
+  // look-ahead scheduler: queues ~1 s of music at a time (the audio clock pauses with the page)
   setInterval(() => {
-    if (started && ac && ac.state === "running" && !document.hidden && ac.currentTime > tuneStop - 1.5) playTune();
-  }, 400);
+    if (!musicOn || !ac || ac.state !== "running" || document.hidden) return;
+    if (nextBarTime < ac.currentTime) nextBarTime = ac.currentTime + 0.05;
+    while (nextBarTime < ac.currentTime + 1.0){
+      scheduleBar(barNo % 16, nextBarTime);
+      nextBarTime += 4*BEAT; barNo++;
+    }
+  }, 150);
 
   // iPhone pauses page audio on lock / app switch and may leave it paused afterwards.
   // Pause it ourselves when hidden; wake it when the card is back on screen and on any touch.
@@ -357,7 +410,7 @@
   const E_MAX = 1.6, DECAY = 0.28;            // per second
   let energy = 0, lastInput = -1e9, lastSnowy = -1e9, spawnBudget = 0;
   let wind = 0, tiltWind = 0, gust = 0;
-  const maxFlakes = () => reduced ? 160 : (W < 700 ? 650 : 900);
+  const maxFlakes = () => reduced ? 160 : (W < 700 ? 800 : 1100);
 
   function spawn(inView, e){
     const crystal = Math.random() < 0.05 + 0.06*Math.min(1,e);
@@ -397,7 +450,7 @@
   let last = performance.now(), started = false, piles = false;
   function frameLoop(now){
     const dt = Math.min(0.05, (now - last)/1000); last = now;
-    energy = Math.max(0, energy - DECAY*dt);
+    energy = Math.max(0, energy - (DECAY + 0.18*energy)*dt);   // heavy snow eases off a bit faster
     if (energy > 0.05) lastSnowy = now;
 
     // spawn rate follows energy (flakes / second); right after a shake/tap some appear in view at once
@@ -460,11 +513,12 @@
   }
 
   // Add snow energy. amount ~0.03 for a gentle jiggle, ~1 for a big shake; dir = sideways push
-  function addSnow(amount, dir=0){
+  let lastVib = 0;
+  function addSnow(amount, dir=0, cap=E_MAX){
     if (!started || amount <= 0) return;
     wakeAudio();
     const before = energy;
-    energy = Math.min(E_MAX, energy + amount);
+    energy = Math.max(energy, Math.min(cap, energy + amount));
     lastInput = performance.now();
     gust += dir;
     const jump = energy - before;
@@ -473,30 +527,32 @@
       const n = Math.min(maxFlakes() - flakes.length, Math.round(jump * (reduced ? 30 : 110)));
       for (let i=0;i<n;i++) spawn(true, energy);
       shakeSound(Math.min(1, energy/1.1));
-      if (navigator.vibrate && jump > 0.08) try{ navigator.vibrate(Math.round(25 + 90*Math.min(1, jump*1.5))); }catch(e){}
+      const t = performance.now();
+      if (navigator.vibrate && jump > 0.12 && t - lastVib > 350){ lastVib = t; try{ navigator.vibrate(Math.round(25 + 90*Math.min(1, jump))); }catch(e){} }
     }
   }
   const TAP_AMOUNT = 0.5;                     // one tap ≈ a medium shake; rapid taps build a blizzard
 
   /* ===================== SHAKE DETECTION ===================== */
-  let prev = null, motionSeen = false, pending = 0, pendingDir = 0, flushAt = 0;
-  const SHAKE_FLOOR = 13;   // ignore normal hand movement / walking below this jerk
-  const SHAKE_GAIN = 0.03;  // energy per (m/s² above floor) per second of shaking
+  let prev = null, motionSeen = false, motionFrom = 0, pending = 0, pendingDir = 0, flushAt = 0;
+  const SHAKE_FLOOR = 3;    // very sensitive: only a phone held still (sensor noise) is ignored
+  const SHAKE_GAIN = 0.3;   // energy per (m/s² above floor) per second – a small wobble already gives a lot of snow
+  const SHAKE_CAP = 2.4;    // shaking can build heavier snow than tapping (taps stop at E_MAX)
   function onMotion(e){
     const a = e.accelerationIncludingGravity || e.acceleration;
     if (!a || a.x == null) return;
-    motionSeen = true;
+    if (!motionSeen){ motionSeen = true; motionFrom = performance.now() + 700; }  // ignore the sensor's start-up jump
     tiltWind = Math.max(-40, Math.min(40, -(a.x||0) * 5));
     if (prev){
       const dx = a.x-prev.x, d = Math.abs(dx) + Math.abs(a.y-prev.y) + Math.abs(a.z-prev.z);
       const stepSec = Math.min(0.1, Math.max(0.008, (e.interval || 16) > 1 ? (e.interval || 16)/1000 : e.interval));
-      if (d > SHAKE_FLOOR){
+      if (d > SHAKE_FLOOR && performance.now() > motionFrom && (prev.x || prev.y || prev.z)){
         pending += (d - SHAKE_FLOOR) * SHAKE_GAIN * stepSec;        // per second of shaking, any sensor rate
         pendingDir += -dx * 6;
       }
       const t = performance.now();
       if (pending > 0 && t >= flushAt){                           // apply ~10×/s so sound & buzz aren't spammed
-        addSnow(pending, Math.max(-160, Math.min(160, pendingDir)));
+        addSnow(pending, Math.max(-160, Math.min(160, pendingDir)), SHAKE_CAP);
         pending = 0; pendingDir = 0; flushAt = t + 100;
       }
     }
@@ -529,7 +585,7 @@
     document.body.classList.add("shown"); card.classList.add("shown");
     muteBtn.style.display = ac ? "block" : "none";
     if (ac && ac.state === "suspended") ac.resume();
-    playTune();
+    startMusic();
     const ok = await motionPromise;
     if (!isTouch) setHint("click");
     else if (!ok) setHint("tap");
